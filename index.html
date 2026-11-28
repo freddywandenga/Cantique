@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cantiques</title>
+<meta name="theme-color" content="#1b2a4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#eef1f6;--surface:#fff;--ink:#1b2a4a;--muted:#5b6785;--line:#d5dbe8;--accent:#b97a12;--accent-ink:#fff;--soft:#e3e8f3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10172a;--surface:#182240;--ink:#e8ecf7;--muted:#9aa6c4;--line:#2a3558;--accent:#e0a53c;--accent-ink:#10172a;--soft:#222d52;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10172a;--surface:#182240;--ink:#e8ecf7;--muted:#9aa6c4;--line:#2a3558;--accent:#e0a53c;--accent-ink:#10172a;--soft:#222d52;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:14px 16px 10px;z-index:5;border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;max-width:640px;margin:0 auto 10px}
+h1{font:700 1.6rem/1.1 Georgia,"Iowan Old Style",serif;margin:0}
+.search{max-width:640px;margin:0 auto;display:block;width:100%;padding:12px 14px;font-size:1rem;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:12px}
+.search:focus,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+main{max-width:640px;margin:0 auto;padding:8px 16px 110px}
+.count{color:var(--muted);font-size:.85rem;margin:8px 4px}
+.item{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px;color:var(--ink);font:inherit;cursor:pointer}
+.item:active{background:var(--soft)}
+.num{flex:none;min-width:46px;height:46px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font:700 1.05rem Georgia,serif;color:var(--accent)}
+.t{font-weight:600}.s{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+.empty{text-align:center;color:var(--muted);padding:48px 12px}
+.empty b{display:block;color:var(--ink);font-size:1.1rem;margin-bottom:6px}
+button{font:inherit;cursor:pointer}
+.btn{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px;border-radius:10px;font-weight:600}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:#b3261e}
+.fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));padding:14px 20px;border-radius:30px;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:6}
+.panel{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.panel[hidden]{display:none}
+.in{max-width:640px;margin:0 auto}
+.top{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.top .g{display:flex;gap:8px}
+.title{font:700 1.5rem/1.2 Georgia,"Iowan Old Style",serif;margin:0 0 4px}
+.badge{color:var(--accent);font-weight:700;margin-bottom:14px}
+.lyrics{white-space:pre-wrap;font:var(--fs,1.2rem)/1.7 Georgia,"Iowan Old Style",serif;max-width:60ch}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input.f,textarea.f{width:100%;padding:11px 12px;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px}
+textarea.f{min-height:46vh;resize:vertical;font-family:Georgia,serif;line-height:1.6}
+.hint{color:var(--muted);font-size:.85rem;margin-top:6px}
+.menu{background:none;border:0;color:var(--muted);padding:8px;font-size:.9rem;text-decoration:underline}
+</style>
+</head>
+<body>
+<header><div class="bar"><h1>Cantiques</h1><button class="menu" id="bk">Sauvegarde</button></div>
+<input class="search" id="q" type="search" placeholder="Rechercher un numéro, un titre ou des paroles" autocomplete="off" aria-label="Rechercher"></header>
+<main><div class="count" id="count"></div><div id="list"></div></main>
+<button class="btn primary fab" id="add">+ Ajouter un cantique</button>
+
+<section class="panel" id="view" hidden><div class="in">
+<div class="top"><button class="btn" id="back">Retour</button><div class="g"><button class="btn" id="smaller" aria-label="Réduire le texte">A−</button><button class="btn" id="bigger" aria-label="Agrandir le texte">A+</button><button class="btn" id="edit">Modifier</button></div></div>
+<div class="badge" id="vnum"></div><h2 class="title" id="vtitle"></h2><div class="lyrics" id="vtext"></div></div></section>
+
+<section class="panel" id="form" hidden><div class="in">
+<div class="top"><button class="btn" id="cancel">Annuler</button><button class="btn primary" id="save">Enregistrer</button></div>
+<label for="fn">Numéro</label><input class="f" id="fn" inputmode="numeric" placeholder="Ex. 12">
+<label for="ft">Titre</label><input class="f" id="ft" placeholder="Titre du cantique">
+<label for="fl">Paroles</label><textarea class="f" id="fl" placeholder="Écris ou colle les paroles ici. Laisse une ligne vide entre les couplets."></textarea>
+<div class="hint" id="err" role="alert"></div>
+<div style="margin-top:20px"><button class="btn danger" id="del" hidden>Supprimer ce cantique</button></div></div></section>
+
+<section class="panel" id="backup" hidden><div class="in">
+<div class="top"><button class="btn" id="bclose">Fermer</button></div>
+<h2 class="title">Sauvegarde</h2>
+<p class="hint">Copie ce texte et garde-le dans un message ou un fichier : c’est ta copie de secours. Pour transférer les cantiques sur un autre téléphone, colle-le là-bas et appuie sur Importer.</p>
+<textarea class="f" id="bt" style="min-height:40vh;font-family:ui-monospace,monospace;font-size:.8rem"></textarea>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn primary" id="bcopy">Copier</button><button class="btn" id="bimp">Importer (ajoute aux cantiques existants)</button></div>
+<div class="hint" id="bmsg" role="status"></div></div></section>
+
+<script>
+(function(){
+var KEY="cantiques:v1",FSK="cantiques:fs";
+var items=[],cur=null,fs=1.2;
+var SEEDK="cantiques:seeded";
+var SEED=[
+{num:"1",title:"La résuscitation des morts en Christ",lyrics:`Chœur :
+Quand Jésus reviendra dans les airs, il sonnera de la trompette, tous les saints seront ressuscités, ce sera un jour glorieux. Paa lala lala (4x)
+
+1. Quand Jésus reviendra dans les airs, il sonnera de la trompette, tous les saints seront ressuscités, ce sera un jour glorieux (2x). Ce sera paa lala lala.
+
+2. C’est jour-là à la Croix mon Jésus était crucifié, après il a rendu son âme au Père. C’est vrai il était enterré, écoute ce qui était passé : La terre ne pouvait pas te résister, la tombe ne pouvait pas te contenir, jamais jamais (2x). À la troisième jour, Jésus était ressuscité. Ba soldat ba kati losako, ba soldat ba kwei esanza, mokonzi ya ba Yuda asekwi, eeeh.`},
+{num:"2",title:"Jésus a frappé à la porte de mon cœur",lyrics:`Refrain :
+Le temps, l’Épouse quittera la terre, la grâce finira yeye cherche-toi mon frère, ma sœur de changer ta vie. Bientôt l’Épouse quittera la terre, la grâce finira.
+
+1. Jésus a frappé à la porte de mon cœur, et il m’a dit : « Fungola motema nakota, na fanda nakat nayoi ». Bientôt l’Épouse quittera la terre, la grâce finira (2x).
+
+2. Regarde autour de toi, mon frère, ma sœur le temps presse. Le monde passe et ses convoitises nous poussent. Noé à prêcher mais le peuple n’a pas écouté, ne répétons pas la même erreur, viens te repentir bientôt. L’Épouse quittera la terre.
+
+3. Abandonne la vie de péché, viens à Jésus, lui seul peut te donner la vraie paix du cœur, demain sera trop tard, la porte sera fermée, aujourd’hui c’est vraiment le jour de ton salut (2x).`},
+{num:"3",title:"Un jour nous allons quitter cette terre",lyrics:`1. Un jour nous allons quitter cette terre du péché, oh quelle joie nous allons partir pour de bon. Nous allons rentrer dans sa gloire promise, là où il n’y a plus de larmes, plus de souffrance (2x).
+
+Chœur :
+Un jour nous allons quitter cette terre du péché, nous allons rentrer dans la terre promise pour rencontrer nos bien-aimés, nous allons embrasser le crier Saint, Saint est l’Éternel.
+
+2. Au ciel il n’y aura plus de maladie, plus de deuil dans ce pays, les rues en or. La lumière éternelle, Jésus lui-même essuiera toutes nos larmes (2x).
+
+3. Alors mon frère, ma sœur, prépare-toi aujourd’hui. Lave ta robe, garde ton huile allumée, car bientôt la trompette va sonner et l’Épouse quittera la terre, la grâce finira (2x).`},
+{num:"4",title:"Quand je rentrerai au ciel",lyrics:`Chœur :
+Quand je rentrerai au ciel, Dieu me donnera une couronne de vainqueur.
+
+1. Quand je rentrerai au ciel après ce long pèlerinage sur la terre, j’ai combattu le bon combat, j’ai gardé la foi malgré les épreuves.
+
+2. On s’est moqué de moi à cause de Jésus, on m’a traité de fou, mais je n’ai pas abandonné mon Sauveur, car je savais qu’un jour il m’honorera.
+
+3. Là-haut, plus de pleurs, plus de douleurs, Jésus lui-même posera la couronne sur ma tête. Il dira : « Bon et fidèle serviteur, entre dans la joie de ton maître ! »
+
+« Parole de l’Auteur » :
+Oh quelle joie ce jour-là, de voir Jésus face à face, de porter ma couronne de vainqueur ! Ooh lala, Dieu me couronnera !`},
+{num:"5",title:"Tu es mon Absolu, Jésus",lyrics:`1. Tu es mon Absolu, Jésus, tu es ma bannière. Quand les vents soufflent fort, c’est toi qui me rassures. Dans le désert de ma vie, tu es ma source d’eau, dans la nuit la plus sombre, tu es mon flambeau.
+
+Chœur :
+Tu es mon Absolu, Jésus, tu es ma bannière, Jésus. C’est toi que j’adore dans ma vie.
+
+2. Les hommes m’ont déçu, les amis m’ont abandonné, mais toi Jésus, tu es resté fidèle à mes côtés. Tu m’as relevé quand je suis tombé dans la boue, tu m’as rendu à nouveau fou de toi.
+
+3. Le monde m’a proposé l’or et la gloire, mais j’ai choisi toi, Jésus, mon absolu, mon histoire. Que veux-je au ciel si ce n’est toi, Jésus ? Que veux-je sur la terre, si ce n’est toi mon absolu ?
+
+Refrain :
+Élève la bannière de Jésus dans ma vie, élève la bannière de Jésus dans ma famille.
+- Devant cette bannière, les démons tremblent.
+- Devant cette bannière, les chaînes tombent, yéyé.
+
+« Parole de l’Auteur » :
+C’est toi que j’adore Seigneur, nuit et jour, tu es mon absolu, ma bannière pour l’éternité.`},
+{num:"6",title:"Les promesses de Dieu ne failliront jamais",lyrics:`Chœur :
+Les promesses de Dieu ne failliront jamais (2x).
+
+1. Abraham a attendu 25 ans la promesse, les hommes se moquaient, mais Dieu est resté fidèle. À 100 ans, Isaac est né, Alléluia ! Car les promesses de Dieu ne failliront jamais.
+
+2. Joseph a été vendu, jeté dans la prison, mais la promesse de Dieu brillait dans son cœur. De la prison au palais, Dieu l’a élevé, car les promesses de Dieu ne failliront jamais !
+
+3. Ooh mon frère, ma sœur, tu attends un enfant, un travail, une guérison, ne te décourage pas. Garde ta foi en Jésus, car les promesses de Dieu ne failliront jamais.
+
+« Parole de l’Auteur » :
+Il a dit, il le fera, il a promis, il accomplira. Le ciel et la terre passeront, mais sa parole demeure à jamais.
+
+Refrain :
+- Accroche-toi à sa parole.
+- Accroche-toi à ses promesses.
+Bientôt tu témoigneras.`},
+{num:"7",title:"Je suis plus blanc que la neige",lyrics:`Chœur :
+Jésus a ôté tous mes péchés, il a ôté toutes mes iniquités. Son sang m’a lavé, je suis plus blanc que la neige.
+
+1. Autrefois j’étais noir de péché, condamné sans espoir, loin de Dieu. Mais à la croix du Calvaire, il a crié tout est accompli, Son sang a coulé pour moi, pour me racheter.
+
+2. Le diable m’accusait jour et nuit, il rappelait toujours mon passé, mes fautes, mes chutes. Mais Jésus a montré ses mains percées et il a dit ne touche pas à mon racheté.
+
+3. Oh quel amour ! Qui peut laver un pécheur comme moi ? Ni l’eau du Jourdain, ni les sacrifices des toureaux, seul le sang de Jésus, seul le sang de l’agneau.
+
+Refrain :
+Mainant tala biso ? - plus blanche que la neige, je suis plus blanc que la neige.
+- Maintenant je marche la tête haute.
+- Je ne suis plus esclave du péché.
+- La culpabilité a quitté mon cœur.
+- Car Jésus a ôté, tout.`}
+];
+function seed(){var done=false;try{done=localStorage.getItem(SEEDK)==="1";}catch(e){}
+if(done)return;
+SEED.forEach(function(s,i){if(items.some(function(x){return x.num===s.num&&x.title.toLowerCase()===s.title.toLowerCase();}))return;
+items.push({id:"seed-"+s.num,num:s.num,title:s.title,lyrics:s.lyrics});});
+persist();try{localStorage.setItem(SEEDK,"1");}catch(e){}}
+function load(){try{items=JSON.parse(localStorage.getItem(KEY)||"[]")||[];}catch(e){items=[];}
+try{fs=parseFloat(localStorage.getItem(FSK))||1.2;}catch(e){}
+seed();}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){alert("Impossible d’enregistrer sur cet appareil.");}}
+function norm(s){return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function $(id){return document.getElementById(id);}
+function sorted(){return items.slice().sort(function(a,b){var x=parseInt(a.num,10),y=parseInt(b.num,10);
+if(isNaN(x)&&isNaN(y))return norm(a.title).localeCompare(norm(b.title));if(isNaN(x))return 1;if(isNaN(y))return -1;return x-y||norm(a.title).localeCompare(norm(b.title));});}
+function render(){
+var q=norm($("q").value.trim()),list=sorted();
+if(q){var isNum=/^\d+$/.test(q);list=list.filter(function(c){
+if(isNum&&String(c.num).indexOf(q)===0)return true;
+return norm(c.title).indexOf(q)>-1||norm(c.lyrics).indexOf(q)>-1||norm(String(c.num))===q;});}
+var box=$("list");box.innerHTML="";
+$("count").textContent=items.length?(list.length+(list.length>1?" cantiques":" cantique")):"";
+if(!list.length){var d=document.createElement("div");d.className="empty";
+d.innerHTML=items.length?"<b>Aucun résultat</b>Essaie un autre mot ou un autre numéro.":"<b>Ton recueil est vide</b>Appuie sur « Ajouter un cantique » pour saisir le premier.";
+box.appendChild(d);return;}
+list.forEach(function(c){var b=document.createElement("button");b.className="item";
+var n=document.createElement("span");n.className="num";n.textContent=c.num||"–";
+var w=document.createElement("span");var t=document.createElement("div");t.className="t";t.textContent=c.title;
+var s=document.createElement("div");s.className="s";s.textContent=(c.lyrics||"").split("\n")[0];
+w.appendChild(t);w.appendChild(s);b.appendChild(n);b.appendChild(w);
+b.onclick=function(){openView(c.id);};box.appendChild(b);});}
+function show(id){$(id).hidden=false;document.body.style.overflow="hidden";}
+function hide(id){$(id).hidden=true;if($("view").hidden&&$("form").hidden&&$("backup").hidden)document.body.style.overflow="";}
+function openView(id){cur=items.filter(function(c){return c.id===id})[0];if(!cur)return;
+$("vnum").textContent=cur.num?"Cantique "+cur.num:"";$("vtitle").textContent=cur.title;$("vtext").textContent=cur.lyrics;
+$("vtext").style.setProperty("--fs",fs+"rem");show("view");$("view").scrollTop=0;}
+function openForm(c){cur=c||null;$("fn").value=c?c.num:"";$("ft").value=c?c.title:"";$("fl").value=c?c.lyrics:"";
+$("err").textContent="";$("del").hidden=!c;show("form");}
+function saveForm(){var t=$("ft").value.trim(),l=$("fl").value.replace(/\s+$/,""),n=$("fn").value.trim();
+if(!t){$("err").textContent="Ajoute un titre pour enregistrer.";return;}
+if(!l){$("err").textContent="Ajoute les paroles pour enregistrer.";return;}
+if(n&&items.some(function(c){return c.num===n&&(!cur||c.id!==cur.id)})){$("err").textContent="Le numéro "+n+" existe déjà. Choisis-en un autre.";return;}
+if(cur){cur.num=n;cur.title=t;cur.lyrics=l;}else{items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),num:n,title:t,lyrics:l});}
+persist();render();hide("form");if(cur&&!$("view").hidden)openView(cur.id);}
+$("add").onclick=function(){openForm(null);};
+$("cancel").onclick=function(){hide("form");};
+$("save").onclick=saveForm;
+$("back").onclick=function(){hide("view");};
+$("edit").onclick=function(){openForm(cur);};
+$("del").onclick=function(){if(cur&&confirm("Supprimer « "+cur.title+" » ?")){items=items.filter(function(c){return c.id!==cur.id});persist();render();hide("form");hide("view");}};
+function setFs(d){fs=Math.min(2.4,Math.max(.9,fs+d));$("vtext").style.setProperty("--fs",fs+"rem");try{localStorage.setItem(FSK,fs)}catch(e){}}
+$("bigger").onclick=function(){setFs(.1);};$("smaller").onclick=function(){setFs(-.1);};
+$("q").oninput=render;
+$("bk").onclick=function(){$("bt").value=JSON.stringify(items,null,1);$("bmsg").textContent="";show("backup");};
+$("bclose").onclick=function(){hide("backup");};
+$("bcopy").onclick=function(){var t=$("bt");t.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+if(!ok&&navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){$("bmsg").textContent="Copié.";});return;}
+$("bmsg").textContent=ok?"Copié.":"Sélectionne le texte et copie-le à la main.";};
+$("bimp").onclick=function(){var data;try{data=JSON.parse($("bt").value);}catch(e){$("bmsg").textContent="Ce texte n’est pas une sauvegarde valide.";return;}
+if(!Array.isArray(data)){$("bmsg").textContent="Ce texte n’est pas une sauvegarde valide.";return;}
+var added=0;data.forEach(function(c){if(!c||!c.title||!c.lyrics)return;
+if(items.some(function(x){return x.id===c.id||(c.num&&x.num===String(c.num)&&norm(x.title)===norm(c.title))}))return;
+items.push({id:c.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),num:c.num?String(c.num):"",title:String(c.title),lyrics:String(c.lyrics)});added++;});
+persist();render();$("bmsg").textContent=added+(added>1?" cantiques ajoutés.":" cantique ajouté.");};
+load();render();
+})();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+</body>
+</html>

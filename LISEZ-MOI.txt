@@ -1,0 +1,26 @@
+INSTALLER L'APPLICATION CANTIQUES SUR ANDROID (fonctionne hors ligne)
+
+A. Mettre les fichiers en ligne (une seule fois, depuis un ordinateur ou un téléphone avec internet)
+
+Option Netlify (la plus simple)
+1. Va sur https://app.netlify.com/drop
+2. Glisse le DOSSIER "cantiques-pwa" (décompressé) dans la zone indiquée.
+3. Netlify te donne une adresse du type https://nom-aleatoire.netlify.app
+
+Option GitHub Pages
+1. Crée un dépôt public sur GitHub et envoie-y tous les fichiers (index.html à la racine).
+2. Dans Settings > Pages, choisis la branche "main", dossier "/ (root)".
+3. L'adresse sera https://TON-NOM.github.io/NOM-DU-DEPOT/
+
+B. Installer sur le téléphone
+1. Ouvre l'adresse dans Chrome sur Android, avec internet.
+2. Attends que la page s'affiche entièrement (le mode hors ligne se prépare à ce moment).
+3. Menu ⋮ > "Installer l'application" (ou "Ajouter à l'écran d'accueil").
+4. Ouvre l'icône "Cantiques" : elle marche maintenant sans connexion.
+
+Pour partager avec les autres : envoie-leur l'adresse, chacun refait l'étape B.
+
+C. Important
+- Les cantiques que tu ajoutes sont enregistrés sur chaque téléphone. Utilise le bouton "Sauvegarde" de temps en temps.
+- Pour transférer ton recueil vers un autre téléphone : "Sauvegarde" > Copier, puis sur l'autre téléphone "Sauvegarde" > coller > Importer.
+- Si tu modifies les fichiers plus tard, change "cantiques-v1" en "cantiques-v2" dans sw.js pour que les téléphones prennent la mise à jour.
